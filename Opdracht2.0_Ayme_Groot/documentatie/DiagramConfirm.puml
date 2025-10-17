@@ -1,0 +1,20 @@
+@startuml
+title Confirm Reservation Sequence
+
+participant Client
+participant "CLIENT_AGENT_EXCHANGE" as CAE
+participant "AGENT_BUILDING_EXCHANGE" as ABE
+participant Agent
+participant Building
+
+Client -> CAE : CONFIRM_RESERVATION\n(reservationId, clientId, callbackQueue)
+CAE -> Agent : deliver to AGENT_REQUEST_QUEUE
+note right of Agent
+Extract buildingQueue\nfrom reservationId\n(format: uuid:buildingQueue)
+end note
+Agent -> ABE : forward CONFIRM_RESERVATION\n(headers: clientReplyTo)
+ABE -> Building : deliver to buildingQueue
+Building -> CAE : CONFIRM_RESERVATION_RESPONSE\n(routing key: clientReplyTo)
+CAE -> Client : deliver to callbackQueue
+
+@enduml

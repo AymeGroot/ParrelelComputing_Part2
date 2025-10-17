@@ -1,0 +1,14 @@
+@startuml
+:Building: -up-> (Register building)
+:Building: -up-> (Process reservation request)
+:Building: -up-> (Process confirmation)
+:Building: -up-> (Process cancellation)
+note right of (Building)
+Het gebouw voert acties uit
+en beheert de kamers.
+end note
+note left of (Building)
+de response dingen worden automatisch
+afgehandeld in de klasse
+end note
+@enduml

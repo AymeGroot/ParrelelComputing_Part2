@@ -1,0 +1,27 @@
+@startuml
+title Building Registration Sequence (with Agent Broadcast)
+
+participant Building
+participant "BUILDING_REG_EXCHANGE" as BRE
+participant "AGENT_BUILDING_EXCHANGE" as ABE
+participant "AGENT_BROADCAST_EXCHANGE" as ABCAST
+participant "Agent 1" as A1
+participant "Agent 2" as A2
+
+Building -> BRE : REGISTER_BUILDING\n(buildingName, buildingQueue)\nvia fanout
+BRE -> A1 : deliver to REGISTRATION_QUEUE\n(round-robin: Agent 1 gets it)
+note right of A1
+Generate buildingId\nStore in local cache
+end note
+A1 -> ABE : REGISTER_BUILDING_RESPONSE\n(buildingId, SUCCESS)
+ABE -> Building : deliver to buildingQueue
+note right of A1
+Broadcast to other agents
+end note
+A1 -> ABCAST : buildingRegistered\n(buildingId, buildingName, buildingQueue)\nvia fanout
+ABCAST -> A2 : deliver to agent-broadcast-uuid
+note right of A2
+Store in local cache\n(now A2 also knows this building!)
+end note
+
+@enduml

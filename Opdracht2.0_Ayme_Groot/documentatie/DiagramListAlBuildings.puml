@@ -1,0 +1,16 @@
+@startuml
+title List All Buildings Sequence
+
+participant Client
+participant "CLIENT_AGENT_EXCHANGE" as CAE
+participant Agent
+
+Client -> CAE : GET_BUILDINGS\n(selector: "getBuildings"\nreplyTo: callbackQueue)
+CAE -> Agent : deliver to AGENT_REQUEST_QUEUE\n(round-robin)
+note right of Agent
+Read from local cache\n(synchronized via broadcasts)
+end note
+Agent -> CAE : GET_BUILDINGS_RESPONSE\n(JSON: List<BuildingInfo>)
+CAE -> Client : deliver to callbackQueue
+
+@enduml

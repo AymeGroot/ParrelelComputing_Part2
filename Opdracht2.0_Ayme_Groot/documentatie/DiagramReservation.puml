@@ -1,0 +1,25 @@
+@startuml
+title Reserve Room Sequence
+
+participant Client
+participant "CLIENT_AGENT_EXCHANGE" as CAE
+participant "AGENT_BUILDING_EXCHANGE" as ABE
+participant Agent
+participant Building
+
+Client -> CAE : RESERVE_ROOM\n(buildingName, clientId, aantal)
+CAE -> Agent : deliver to AGENT_REQUEST_QUEUE\n(round-robin)
+note right of Agent
+Lookup buildingQueue\nfrom buildingName
+end note
+Agent -> ABE : forward RESERVE_ROOM\n(headers: clientReplyTo, buildingQueue)
+ABE -> Building : deliver to buildingQueue
+note right of Building
+Check capacity\nCreate reservation\nreservationId = uuid:buildingQueue
+end note
+Building -> ABE : RESERVE_ROOM_RESPONSE\n(Reservation object)
+ABE -> Agent : deliver to AGENT_RESERVE_TEMP_QUEUE
+Agent -> CAE : forward RESERVE_ROOM_RESPONSE
+CAE -> Client : deliver to callbackQueue
+
+@enduml

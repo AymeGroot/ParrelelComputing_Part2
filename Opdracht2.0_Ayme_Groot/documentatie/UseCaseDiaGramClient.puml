@@ -1,0 +1,9 @@
+@startuml
+:Client: -up-> (Request buildings list)
+:Client: -up-> (Reserve room)
+:Client: -up-> (Confirm reservation)
+:Client: -up-> (Cancel reservation)
+note right of (Client)
+De Client vraagt acties aan (lijst, reserveren, bevestigen, annuleren)
+end note
+@enduml
